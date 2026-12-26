@@ -222,3 +222,23 @@ func BenchmarkDecideIdentity(b *testing.B) {
 		_ = Decide(req, p)
 	}
 }
+
+// The signature covers expiry in whole seconds, so a sub-second extension made
+// after signing must not extend the credential's life.
+func TestCredential_SubSecondExpiryExtensionRefused(t *testing.T) {
+	pub, priv, err := ed25519.GenerateKey(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	exp := time.Unix(1_000_000, 0)
+	c := &Credential{ID: "c1", Subject: "assistant", Audience: "broker", Scopes: []string{"doc.summarize"}, Expiry: exp}
+	c.Sig = ed25519.Sign(priv, c.SigningBytes())
+	c.Expiry = exp.Add(900 * time.Millisecond)
+	p := Policy{
+		Capabilities: map[string][]string{"assistant": {"doc.summarize"}},
+		Tools:        map[string]Sink{"doc.summarize": SinkBenign},
+		Identity:     &Identity{Issuer: pub, Audience: "broker"},
+	}
+	v := Decide(Request{Agent: "assistant", Tool: "doc.summarize", Credential: c, Now: exp.Add(500 * time.Millisecond)}, p)
+	assertDenied(t, v, "credential")
+}

@@ -66,7 +66,7 @@ func checkCredential(req Request, id *Identity) (Verdict, bool) {
 		return deny("the request carries no decision time, so expiry cannot be checked")
 	case len(id.Issuer) != ed25519.PublicKeySize || !ed25519.Verify(id.Issuer, c.SigningBytes(), c.Sig):
 		return deny("the credential signature does not verify under the issuer key")
-	case !req.Now.Before(c.Expiry):
+	case !req.Now.Before(time.Unix(c.Expiry.Unix(), 0)): // compare at the signed (whole-second) precision
 		return deny(fmt.Sprintf("credential %q expired", c.ID))
 	case c.Audience != id.Audience:
 		return deny(fmt.Sprintf("credential %q was issued for audience %q, not this broker", c.ID, c.Audience))

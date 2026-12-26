@@ -193,3 +193,17 @@ func TestPolicyValidate(t *testing.T) {
 		t.Fatalf("expected one problem for a dangling grant, got %v", problems)
 	}
 }
+
+// A net.out call that declares no destination cannot be checked against the
+// egress list, so it is refused rather than waved through.
+func TestEgress_MissingDestinationDenied(t *testing.T) {
+	v := Decide(Request{
+		Agent:     "researcher",
+		Tool:      "web.fetch",
+		ArgTaints: []Taint{TaintTrusted},
+	}, baseline())
+	assertDenied(t, v, "destination")
+	if v.Downgrade == "" {
+		t.Error("a destination denial must propose a downgrade")
+	}
+}

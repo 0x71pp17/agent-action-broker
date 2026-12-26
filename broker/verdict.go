@@ -44,7 +44,7 @@ type Request struct {
 	Agent     string  // the agent principal making the call
 	Tool      string  // the tool name being invoked
 	ArgTaints []Taint // provenance of each argument feeding the call
-	Dest      string  // egress destination for net.out sinks; empty otherwise
+	Dest      string  // egress destination; required for net.out sinks, empty otherwise
 	// Credential and Now are read only when the policy sets Identity.
 	Credential *Credential // the scoped credential presented with the call
 	Now        time.Time   // decision time, supplied by the caller

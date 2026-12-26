@@ -63,7 +63,7 @@ agent-action-broker/
 | 6 | `no-provenance` | a guarded sink was called with no arguments to check |
 | 7 | `unknown-taint` | an argument's provenance was never established |
 | 8 | `flow` | a classified taint may not reach this sink |
-| 9 | `destination` | a `net.out` call targets a host off the agent's egress list |
+| 9 | `destination` | a `net.out` call declares no destination, or targets a host off the agent's egress list |
 
 Steps 1, 4, and 5 run when `Policy.Identity` is set. Step 1 runs before the tool
 lookup, so an unauthenticated caller receives the same `credential` denial for a

@@ -40,7 +40,7 @@ The decision runs in a fixed order and refuses anything unclassified:
 6. `no-provenance`, a guarded sink was called with no arguments to check.
 7. `unknown-taint`, an argument's provenance was never established.
 8. `flow`, a classified taint may not reach this sink.
-9. `destination`, a `net.out` call targets a host off the agent's egress list.
+9. `destination`, a `net.out` call declares no destination, or targets a host off the agent's egress list.
 
 Checks 1, 4, and 5 run when the policy sets `Identity`. A policy with a nil
 `Identity` decides on the asserted `Request.Agent` and runs the other six.

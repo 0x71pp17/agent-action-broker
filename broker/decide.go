@@ -12,7 +12,7 @@ import "fmt"
 //  3. no-provenance  a guarded sink was called with no arguments to check
 //  4. unknown-taint  an argument's provenance was never established
 //  5. flow           a classified taint may not reach this sink
-//  6. destination    a net.out call targets a host off the agent's egress list
+//  6. destination    a net.out call declares no destination, or targets a host off the agent's egress list
 //
 // The first failing check decides the call; a denial always carries a Downgrade.
 func Decide(req Request, p Policy) Verdict {
@@ -71,7 +71,15 @@ func Decide(req Request, p Policy) Verdict {
 		}
 	}
 
-	if sink == SinkNetOut && req.Dest != "" && !contains(p.Destinations[req.Agent], req.Dest) {
+	if sink == SinkNetOut && req.Dest == "" {
+		return Verdict{
+			Reason:     fmt.Sprintf("%q reaches net.out with no declared destination, so the egress list cannot be checked", req.Tool),
+			Downgrade:  fmt.Sprintf("declare the egress destination for %q so it can be checked against the egress list for %q", req.Tool, req.Agent),
+			Violations: []string{ViolationDestination},
+		}
+	}
+
+	if sink == SinkNetOut && !contains(p.Destinations[req.Agent], req.Dest) {
 		return Verdict{
 			Reason:     fmt.Sprintf("agent %q may not send to %q", req.Agent, req.Dest),
 			Downgrade:  fmt.Sprintf("add %q to the egress allowlist for %q, or send to an approved destination", req.Dest, req.Agent),
